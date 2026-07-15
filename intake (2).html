@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estate Planning Questionnaire — NW Estate Law</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --spruce:#22423A; --spruce-deep:#16302A; --moss:#5A7D6C; --moss-soft:#E4EBE6;
+    --paper:#F7F6F1; --card:#FFFFFF; --ink:#26302C; --ink-soft:#5B6660;
+    --line:#D9D8CF; --error:#9C3A2E; --radius:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Public Sans',system-ui,sans-serif;background:var(--paper);color:var(--ink);
+       font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .frame{max-width:980px;margin:0 auto;padding:0 20px 80px}
+
+  header.masthead{padding:44px 0 28px;border-bottom:1px solid var(--line);margin-bottom:36px}
+  .firm{font-family:'Source Serif 4',serif;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--moss)}
+  h1{font-family:'Source Serif 4',serif;font-weight:600;font-size:clamp(28px,4.5vw,40px);
+     color:var(--spruce);line-height:1.15;margin-top:8px}
+  .lede{max-width:56ch;margin-top:12px;color:var(--ink-soft)}
+
+  .layout{display:grid;grid-template-columns:220px 1fr;gap:44px;align-items:start}
+  nav.rail{position:sticky;top:24px}
+  nav.rail ol{list-style:none;counter-reset:sec}
+  nav.rail li{counter-increment:sec;padding:9px 0 9px 14px;border-left:2px solid var(--line);
+     font-size:14px;color:var(--ink-soft);transition:color .2s,border-color .2s}
+  nav.rail li::before{content:counter(sec) ".  ";font-family:'Source Serif 4',serif;color:inherit}
+  nav.rail li.now{border-left-color:var(--spruce);color:var(--spruce);font-weight:600}
+  nav.rail li.done{border-left-color:var(--moss);color:var(--moss)}
+  nav.rail li.done::after{content:" ✓"}
+
+  .mobilebar{display:none;margin-bottom:20px}
+  .mobilebar .track{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+  .mobilebar .fill{height:100%;background:var(--moss);width:0;transition:width .3s}
+  .mobilebar .lbl{font-size:13px;color:var(--ink-soft);margin-top:6px}
+
+  section.step{display:none;background:var(--card);border:1px solid var(--line);
+     border-radius:var(--radius);padding:34px 36px}
+  section.step.on{display:block}
+  h2{font-family:'Source Serif 4',serif;font-weight:600;font-size:24px;color:var(--spruce)}
+  .stephint{color:var(--ink-soft);font-size:15px;margin:6px 0 24px;max-width:60ch}
+  h3{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--moss);
+     margin:28px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
+  h3:first-of-type{border-top:none;padding-top:0;margin-top:18px}
+
+  .row{display:grid;gap:14px;margin-bottom:14px}
+  .c2{grid-template-columns:1fr 1fr} .c3{grid-template-columns:1fr 1fr 1fr}
+  label.f{display:block;font-size:13.5px;font-weight:500;color:var(--ink)}
+  label.f span.opt{color:var(--ink-soft);font-weight:400}
+  input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],select,textarea{
+     width:100%;margin-top:5px;padding:10px 12px;font:inherit;font-size:15px;color:var(--ink);
+     background:#fff;border:1px solid var(--line);border-radius:7px}
+  textarea{min-height:88px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--moss);outline-offset:1px;border-color:var(--moss)}
+
+  .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .choices label{display:flex;align-items:center;gap:7px;padding:8px 14px;border:1px solid var(--line);
+     border-radius:20px;background:#fff;font-size:14.5px;cursor:pointer}
+  .choices label:has(input:checked){border-color:var(--spruce);background:var(--moss-soft);color:var(--spruce);font-weight:500}
+  .choices input{accent-color:var(--spruce)}
+
+  .branch{display:none;margin-top:14px;padding:18px;border-left:3px solid var(--moss);
+     background:var(--moss-soft);border-radius:0 8px 8px 0}
+  .branch.on{display:block}
+  .branch .why{font-size:13px;color:var(--moss);margin-bottom:12px;font-style:italic}
+
+  .card{border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:14px;position:relative;background:#FDFCFA}
+  .card .tag{font-family:'Source Serif 4',serif;color:var(--moss);font-size:15px;margin-bottom:12px}
+  .card .rm{position:absolute;top:12px;right:12px;background:none;border:none;color:var(--ink-soft);
+     font-size:13px;cursor:pointer;text-decoration:underline}
+  .card .rm:hover{color:var(--error)}
+  button.add{background:none;border:1px dashed var(--moss);color:var(--moss);border-radius:8px;
+     padding:10px 18px;font:inherit;font-size:14.5px;cursor:pointer;width:100%}
+  button.add:hover{background:var(--moss-soft)}
+
+  .navbtns{display:flex;justify-content:space-between;gap:12px;margin-top:30px}
+  button.nav{font:inherit;font-size:15.5px;padding:12px 26px;border-radius:8px;cursor:pointer}
+  button.back{background:none;border:1px solid var(--line);color:var(--ink-soft)}
+  button.back:hover{border-color:var(--ink-soft)}
+  button.next{background:var(--spruce);border:1px solid var(--spruce);color:#fff;font-weight:500}
+  button.next:hover{background:var(--spruce-deep)}
+  button.next:disabled{opacity:.55;cursor:wait}
+
+  .note{font-size:13.5px;color:var(--ink-soft);background:var(--moss-soft);border-radius:8px;padding:12px 16px;margin-bottom:18px}
+  .err{display:none;color:var(--error);font-size:14px;margin-top:14px}
+  .err.on{display:block}
+  .done-screen{text-align:center;padding:70px 30px}
+  .done-screen h2{font-size:30px}
+  footer{margin-top:56px;text-align:center;font-size:13px;color:var(--ink-soft);line-height:1.9}
+
+  @media (max-width:760px){
+    .layout{grid-template-columns:1fr}
+    nav.rail{display:none}
+    .mobilebar{display:block}
+    section.step{padding:24px 18px}
+    .c2,.c3{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="frame">
+  <header class="masthead">
+    <div class="firm">NW Estate Law, LLC</div>
+    <h1>Estate Planning Questionnaire</h1>
+    <p class="lede">This questionnaire helps us design an estate plan that meets your goals.
+    Answer what you can — anything you skip, we'll cover together in your meeting.
+    Everything you share is strictly confidential.</p>
+  </header>
+
+  <div class="layout">
+    <nav class="rail" aria-label="Progress">
+      <ol id="rail">
+        <li>About you</li><li>Marriage &amp; family</li><li>Children</li>
+        <li>Goals &amp; concerns</li><li>Decision-makers</li><li>Beneficiaries</li>
+        <li>Advisors</li><li>Assets</li><li>Review &amp; send</li>
+      </ol>
+    </nav>
+
+    <main id="main">
+      <div class="mobilebar"><div class="track"><div class="fill" id="mfill"></div></div>
+        <div class="lbl" id="mlbl"></div></div>
+
+      <!-- 1 ABOUT YOU -->
+      <section class="step" data-step="0">
+        <h2>About you</h2>
+        <p class="stephint">Your legal name will appear on your documents exactly as you enter it here.</p>
+        <h3>Your name</h3>
+        <div class="row c3">
+          <label class="f">Legal first name<input type="text" id="p1_first" autocomplete="given-name"></label>
+          <label class="f">Middle name(s) <span class="opt">(optional)</span><input type="text" id="p1_middle"></label>
+          <label class="f">Legal last name<input type="text" id="p1_last" autocomplete="family-name"></label>
+        </div>
+        <div class="row c2">
+          <label class="f">Prefer to be called / nickname <span class="opt">(optional)</span><input type="text" id="p1_nick"></label>
+          <label class="f">Prior or other names known by <span class="opt">(optional)</span><input type="text" id="p1_alias"></label>
+        </div>
+        <div class="row c2">
+          <label class="f">Gender
+            <select id="p1_gender"><option value="">Select…</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></label>
+          <label class="f">Date of birth<input type="date" id="p1_dob"></label>
+        </div>
+        <h3>Citizenship &amp; benefits</h3>
+        <label class="f">Are you a U.S. citizen?</label>
+        <div class="choices" data-branch="p1_cit_no">
+          <label><input type="radio" name="p1_citizen" value="Yes">Yes</label>
+          <label><input type="radio" name="p1_citizen" value="No">No</label>
+        </div>
+        <div class="branch" id="p1_cit_no">
+          <div class="why">This can affect how your plan is structured.</div>
+          <label class="f">Citizenship / residency status<input type="text" id="p1_citizen_detail" placeholder="e.g. permanent resident, citizen of Canada"></label>
+        </div>
+        <label class="f" style="margin-top:14px">Do you receive disability benefits (SSA, Medicaid, or VA)?</label>
+        <div class="choices" data-branch="p1_dis_yes">
+          <label><input type="radio" name="p1_disabled" value="No">No</label>
+          <label><input type="radio" name="p1_disabled" value="Yes">Yes</label>
+        </div>
+        <div class="branch" id="p1_dis_yes">
+          <label class="f">Please specify<input type="text" id="p1_disabled_detail"></label>
+        </div>
+        <h3>Contact</h3>
+        <div class="row c2">
+          <label class="f">Cell phone<input type="tel" id="p1_cell" autocomplete="tel"></label>
+          <label class="f">Home phone <span class="opt">(optional)</span><input type="tel" id="p1_home"></label>
+        </div>
+        <label class="f">Email address<input type="email" id="p1_email" autocomplete="email"></label>
+        <label class="f" style="margin-top:14px">Home address<input type="text" id="p1_addr" placeholder="Street, city, state, zip" autocomplete="street-address"></label>
+        <label class="f" style="margin-top:14px">Mailing address, if different <span class="opt">(optional)</span><input type="text" id="p1_mail"></label>
+        <label class="f" style="margin-top:14px">How were you referred to us? <span class="opt">(optional)</span><input type="text" id="referred"></label>
+      </section>
+
+      <!-- 2 MARRIAGE -->
+      <section class="step" data-step="1">
+        <h2>Marriage &amp; family</h2>
+        <p class="stephint">Your answers here decide which of the next questions apply to you.</p>
+        <label class="f">What is your marital status?</label>
+        <div class="choices" id="marital_choices">
+          <label><input type="radio" name="marital" value="Single">Single</label>
+          <label><input type="radio" name="marital" value="Married">Married</label>
+          <label><input type="radio" name="marital" value="Life Partner">Life partner</label>
+          <label><input type="radio" name="marital" value="Divorced">Divorced</label>
+          <label><input type="radio" name="marital" value="Widowed">Widowed</label>
+        </div>
+        <label class="f" style="margin-top:16px">Have you been married previously?</label>
+        <div class="choices">
+          <label><input type="radio" name="p1_prev" value="No">No</label>
+          <label><input type="radio" name="p1_prev" value="Yes">Yes</label>
+        </div>
+
+        <div class="branch" id="br_spouse">
+          <div class="why">Because you have a spouse or partner, we'll gather their details too.</div>
+          <h3>Spouse / partner</h3>
+          <div class="row c3">
+            <label class="f">Legal first name<input type="text" id="p2_first"></label>
+            <label class="f">Middle name(s) <span class="opt">(optional)</span><input type="text" id="p2_middle"></label>
+            <label class="f">Legal last name<input type="text" id="p2_last"></label>
+          </div>
+          <div class="row c2">
+            <label class="f">Prefer to be called / nickname <span class="opt">(optional)</span><input type="text" id="p2_nick"></label>
+            <label class="f">Prior or other names known by <span class="opt">(optional)</span><input type="text" id="p2_alias"></label>
+          </div>
+          <div class="row c2">
+            <label class="f">Gender
+              <select id="p2_gender"><option value="">Select…</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></label>
+            <label class="f">Date of birth<input type="date" id="p2_dob"></label>
+          </div>
+          <label class="f">Is your spouse/partner a U.S. citizen?</label>
+          <div class="choices" data-branch="p2_cit_no">
+            <label><input type="radio" name="p2_citizen" value="Yes">Yes</label>
+            <label><input type="radio" name="p2_citizen" value="No">No</label>
+          </div>
+          <div class="branch" id="p2_cit_no">
+            <label class="f">Citizenship / residency status<input type="text" id="p2_citizen_detail"></label>
+          </div>
+          <label class="f" style="margin-top:14px">Does your spouse/partner receive disability benefits (SSA, Medicaid, or VA)?</label>
+          <div class="choices" data-branch="p2_dis_yes">
+            <label><input type="radio" name="p2_disabled" value="No">No</label>
+            <label><input type="radio" name="p2_disabled" value="Yes">Yes</label>
+          </div>
+          <div class="branch" id="p2_dis_yes">
+            <label class="f">Please specify<input type="text" id="p2_disabled_detail"></label>
+          </div>
+          <label class="f" style="margin-top:14px">Has your spouse/partner been married previously?</label>
+          <div class="choices">
+            <label><input type="radio" name="p2_prev" value="No">No</label>
+            <label><input type="radio" name="p2_prev" value="Yes">Yes</label>
+          </div>
+          <div class="row c2" style="margin-top:14px">
+            <label class="f">Their cell phone <span class="opt">(optional)</span><input type="tel" id="p2_cell"></label>
+            <label class="f">Their email <span class="opt">(optional)</span><input type="email" id="p2_email"></label>
+          </div>
+        </div>
+
+        <div class="branch" id="br_married">
+          <div class="why">A few questions that apply because you're married.</div>
+          <label class="f">Date of marriage<input type="date" id="marriage_date"></label>
+          <label class="f" style="margin-top:14px">Have you signed a pre- or post-marriage agreement?</label>
+          <div class="choices">
+            <label><input type="radio" name="prenup" value="No">No</label>
+            <label><input type="radio" name="prenup" value="Yes">Yes</label>
+          </div>
+          <label class="f" style="margin-top:14px">While married to each other, have you lived in any of these states?
+            <span class="opt">Arizona, California, Idaho, Louisiana, Nevada, New Mexico, Texas, Washington, Wisconsin</span></label>
+          <div class="choices">
+            <label><input type="radio" name="commprop" value="No">No</label>
+            <label><input type="radio" name="commprop" value="Yes">Yes</label>
+          </div>
+        </div>
+
+        <div class="branch" id="br_divorced">
+          <div class="why">Details about your former marriage.</div>
+          <div class="row c3">
+            <label class="f">Former spouse's legal name<input type="text" id="div_name"></label>
+            <label class="f">Their gender<select id="div_gender"><option value=""></option><option>Female</option><option>Male</option><option>Other</option></select></label>
+            <label class="f">Date of divorce<input type="date" id="div_date"></label>
+          </div>
+          <label class="f">Are you making payments under a divorce or property settlement order?</label>
+          <div class="choices">
+            <label><input type="radio" name="div_pay" value="No">No</label>
+            <label><input type="radio" name="div_pay" value="Yes">Yes</label>
+          </div>
+        </div>
+
+        <div class="branch" id="br_widowed">
+          <div class="why">Details about your late spouse.</div>
+          <div class="row c3">
+            <label class="f">Late spouse's legal name<input type="text" id="wid_name"></label>
+            <label class="f">Their gender<select id="wid_gender"><option value=""></option><option>Female</option><option>Male</option><option>Other</option></select></label>
+            <label class="f">Date of death<input type="date" id="wid_date"></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 CHILDREN -->
+      <section class="step" data-step="2">
+        <h2>Children</h2>
+        <p class="stephint" id="kids_hint">Include all of your children. If a child has passed away, include them; it matters for how documents are drafted.</p>
+        <div id="kids"></div>
+        <button type="button" class="add" onclick="addKid()">+ Add a child</button>
+        <label class="f" style="margin-top:22px"><input type="checkbox" id="no_children" style="accent-color:var(--spruce);margin-right:8px"><span id="nokids_lbl">I have no children</span></label>
+      </section>
+
+      <!-- 4 GOALS -->
+      <section class="step" data-step="3">
+        <h2>Goals &amp; concerns</h2>
+        <p class="stephint">How important is each of these to you?</p>
+        <div id="ratings"></div>
+        <h3>In your own words</h3>
+        <label class="f">What are your goals for your estate plan?<textarea id="goals"></textarea></label>
+        <label class="f" style="margin-top:14px">Other planning concerns or priorities <span class="opt">(optional)</span><textarea id="concerns"></textarea></label>
+        <h3>A few yes/no questions</h3>
+        <label class="f">Are you (or your spouse/partner) receiving Social Security, disability, or other government benefits?</label>
+        <div class="choices" data-branch="br_govben">
+          <label><input type="radio" name="govben" value="No">No</label>
+          <label><input type="radio" name="govben" value="Yes">Yes</label>
+        </div>
+        <div class="branch" id="br_govben">
+          <label class="f">Please explain<input type="text" id="govben_detail"></label>
+        </div>
+        <label class="f" style="margin-top:14px">Any other topics you want included in your plan or want to discuss? <span class="opt">(optional)</span><textarea id="topics"></textarea></label>
+      </section>
+
+      <!-- 5 DECISIONMAKERS -->
+      <section class="step" data-step="4">
+        <h2>Decision-makers</h2>
+        <p class="stephint">List the people who might be named in your plan. Don't worry about legal roles —
+        we'll sort everyone into the right roles together in your meeting.</p>
+        <h3>Financial decisions</h3>
+        <p class="stephint" style="margin-bottom:10px">Who would help make financial decisions if you were incapacitated?</p>
+        <div id="fin_list"></div>
+        <button type="button" class="add" onclick="addPerson('fin_list')">+ Add a person</button>
+        <h3>Medical decisions</h3>
+        <p class="stephint" style="margin-bottom:10px">Who would help make medical decisions if you were incapacitated?</p>
+        <div id="med_list"></div>
+        <button type="button" class="add" onclick="addPerson('med_list')">+ Add a person</button>
+        <div class="branch" id="br_guardians">
+          <div class="why">Because you have children under 18, two more questions.</div>
+          <h3>Raising your children</h3>
+          <p class="stephint" style="margin-bottom:10px">Who would raise your children until they're adults?</p>
+          <div id="guard_list"></div>
+          <button type="button" class="add" onclick="addPerson('guard_list')">+ Add a person</button>
+          <h3>Nearby helpers</h3>
+          <p class="stephint" style="margin-bottom:10px">Who lives within about 30 minutes of your home and could step in with your children if something happened?</p>
+          <div id="near_list"></div>
+          <button type="button" class="add" onclick="addPerson('near_list')">+ Add a person</button>
+        </div>
+      </section>
+
+      <!-- 6 BENEFICIARIES -->
+      <section class="step" data-step="5">
+        <h2>Beneficiaries</h2>
+        <p class="stephint">Beyond your immediate family, who else would you like your plan to provide for?</p>
+        <label class="f">Charitable organizations you'd like to include <span class="opt">(optional)</span><textarea id="charities" placeholder="Organization names, and anything you'd like us to know"></textarea></label>
+        <h3>Additional people</h3>
+        <div id="ben_list"></div>
+        <button type="button" class="add" onclick="addPerson('ben_list')">+ Add a person</button>
+      </section>
+
+      <!-- 7 ADVISORS -->
+      <section class="step" data-step="6">
+        <h2>Your advisors</h2>
+        <p class="stephint">We won't contact anyone without your authorization.</p>
+        <div id="adv_list"></div>
+        <button type="button" class="add" onclick="addAdvisor()">+ Add an advisor</button>
+      </section>
+
+      <!-- 8 ASSETS -->
+      <section class="step" data-step="7">
+        <h2>Assets</h2>
+        <div class="note">Fill in what you're comfortable with — you can share detailed account information later.
+        For now we're getting a sense of the overall size of your estate and the types of assets in it.</div>
+        <div id="asset_list"></div>
+        <button type="button" class="add" onclick="addAsset()">+ Add an asset</button>
+      </section>
+
+      <!-- 9 REVIEW -->
+      <section class="step" data-step="8">
+        <h2>Review &amp; send</h2>
+        <p class="stephint">Anything else you'd like us to know before your meeting?</p>
+        <label class="f">Notes <span class="opt">(optional)</span><textarea id="final_notes"></textarea></label>
+        <div class="note" style="margin-top:20px">When you send this questionnaire, it goes directly and confidentially
+        to NW Estate Law. We'll review it before your meeting. Submitting this form does not create an
+        attorney–client relationship.</div>
+        <div class="err" id="senderr">Something went wrong sending your questionnaire. Please try again, or call us at 503-445-2232.</div>
+      </section>
+
+      <section class="step done-screen" data-step="9">
+        <h2>Thank you</h2>
+        <p class="stephint" style="margin:14px auto 0;max-width:46ch">Your questionnaire has been received.
+        We'll review it before your meeting and reach out if we have questions. We look forward to working with you.</p>
+      </section>
+
+      <div class="navbtns" id="navbtns">
+        <button type="button" class="nav back" id="btn_back" onclick="go(-1)">Back</button>
+        <button type="button" class="nav next" id="btn_next" onclick="go(1)">Continue</button>
+      </div>
+
+      <footer>
+        NW Estate Law, LLC · 1865 NW 169th Place, Suite 202, Beaverton, OR 97006<br>
+        503-445-2232 · info@nwestatelaw.com · All information is treated as strictly confidential.
+      </footer>
+    </main>
+  </div>
+</div>
+
+<script>
+// ======== CONFIG — set to your deployed WillForge service ========
+const INTAKE_URL = "/https://hooks.airtable.com/workflows/v1/genericWebhook/appus1qDC1PClFzFA/wflAK9llaxuvIN36n/wtrPxI3hsa8YENP82";   // same-origin when served by the service; or full https URL
+// Personal link token: injected by the server; falls back to the ?t= URL param.
+const INJECTED_TOKEN = "__INTAKE_TOKEN__";
+const TOKEN = /^[a-z0-9]{16,64}$/.test(INJECTED_TOKEN) ? INJECTED_TOKEN
+            : (new URLSearchParams(location.search).get("t") || "");
+// =================================================================
+
+const $ = (id) => document.getElementById(id);
+const val = (id) => ($(id) ? $(id).value.trim() : "");
+const radio = (name) => (document.querySelector(`input[name="${name}"]:checked`) || {}).value || "";
+
+let step = 0;
+const LAST = 8;
+
+// ---- generic branch toggling for radio groups with data-branch ----
+document.querySelectorAll(".choices[data-branch]").forEach((g) => {
+  g.addEventListener("change", () => {
+    const target = $(g.dataset.branch);
+    const yes = g.querySelector('input[value="Yes"]:checked');
+    const no  = g.querySelector('input[value="No"]:checked');
+    // branches whose id ends in _no open on "No"; others open on "Yes"
+    const openOnNo = g.dataset.branch.endsWith("_no");
+    target.classList.toggle("on", openOnNo ? !!no : !!yes);
+  });
+});
+
+// ---- marital status branching ----
+const CHILDOF_SPOUSE = '<option value="Both">Both of us</option><option value="Spouse 1">Me (prior relationship)</option><option value="Spouse 2">My spouse/partner (prior relationship)</option>';
+const CHILDOF_SINGLE = '<option value="Spouse 1">Me</option>';
+document.getElementById("marital_choices").addEventListener("change", () => {
+  const m = radio("marital");
+  const hasSpouse = m === "Married" || m === "Life Partner";
+  $("br_spouse").classList.toggle("on", hasSpouse);
+  $("br_married").classList.toggle("on", m === "Married");
+  $("br_divorced").classList.toggle("on", m === "Divorced");
+  $("br_widowed").classList.toggle("on", m === "Widowed");
+  // keep existing child cards' "child of" options in sync
+  document.querySelectorAll('#kids [data-k="of"]').forEach((sel) => {
+    const keep = sel.value;
+    sel.innerHTML = hasSpouse ? CHILDOF_SPOUSE : CHILDOF_SINGLE;
+    if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
+  });
+  updateVoice(hasSpouse);
+});
+
+// ---- I / we voice ----
+function updateVoice(hasSpouse){
+  $("nokids_lbl").textContent = hasSpouse ? "We have no children" : "I have no children";
+  $("kids_hint").textContent = hasSpouse
+    ? "Include all children — yours, your spouse or partner's, and children together. If a child has passed away, include them; it matters for how documents are drafted."
+    : "Include all of your children. If a child has passed away, include them; it matters for how documents are drafted.";
+  // asset owner options
+  document.querySelectorAll('#asset_list [data-k="owner"]').forEach((sel) => {
+    const keep = sel.value;
+    sel.innerHTML = hasSpouse
+      ? "<option>Me</option><option>Spouse/partner</option><option>Joint</option>"
+      : "<option>Me</option>";
+    if ([...sel.options].some((o) => o.value === keep)) sel.value = keep;
+  });
+}
+
+// ---- children (repeating) ----
+let kidN = 0;
+function addKid() {
+  kidN++;
+  const hasSpouse = ["Married","Life Partner"].includes(radio("marital"));
+  const div = document.createElement("div");
+  div.className = "card kid";
+  div.innerHTML = `
+    <div class="tag">Child ${kidN}</div>
+    <button type="button" class="rm" onclick="this.parentNode.remove();recountKids()">remove</button>
+    <div class="row c3">
+      <label class="f">Legal first name<input type="text" data-k="first"></label>
+      <label class="f">Middle name(s)<input type="text" data-k="middle"></label>
+      <label class="f">Legal last name<input type="text" data-k="last"></label>
+    </div>
+    <div class="row c3">
+      <label class="f">Gender<select data-k="gender"><option value=""></option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></label>
+      <label class="f">Date of birth<input type="date" data-k="dob" onchange="minorCheck()"></label>
+      <label class="f">Child of<select data-k="of">
+        ${hasSpouse ? CHILDOF_SPOUSE : CHILDOF_SINGLE}
+      </select></label>
+    </div>
+    <div class="row c2">
+      <label class="f">Receives disability benefits (SSI / Medicaid)? <span class="opt">(details if yes)</span><input type="text" data-k="disability" placeholder="No / Yes — details"></label>
+      <label class="f">If adopted: date of adoption <span class="opt">(optional)</span><input type="date" data-k="adopted"></label>
+    </div>
+    <div class="row c2">
+      <label class="f">If this child has passed away: date of death <span class="opt">(optional)</span><input type="date" data-k="deceased"></label>
+      <label class="f">Phone <span class="opt">(optional)</span><input type="tel" data-k="phone"></label>
+    </div>
+    <div class="row c2">
+      <label class="f">Email <span class="opt">(optional)</span><input type="email" data-k="email"></label>
+      <label class="f">Address <span class="opt">(optional)</span><input type="text" data-k="address" placeholder="Street, city, state, zip"></label>
+    </div>`;
+  $("kids").appendChild(div);
+  $("no_children").checked = false;
+}
+function recountKids(){
+  let i = 0;
+  document.querySelectorAll("#kids .kid .tag").forEach((t) => { i++; t.textContent = "Child " + i; });
+  kidN = i; minorCheck();
+}
+function kidData(){
+  return [...document.querySelectorAll("#kids .kid")].map((c) => {
+    const g = (k) => c.querySelector(`[data-k="${k}"]`).value.trim();
+    return { first:g("first"), middle:g("middle"), last:g("last"), gender:g("gender"),
+             dob:g("dob"), child_of:g("of"), disability:g("disability"),
+             adopted:g("adopted"), deceased:g("deceased"),
+             phone:g("phone"), email:g("email"), address:g("address") };
+  }).filter((k) => k.first || k.last);
+}
+function anyMinor(){
+  const now = new Date();
+  return kidData().some((k) => {
+    if (!k.dob || k.deceased) return false;
+    const d = new Date(k.dob + "T00:00:00");
+    const age = (now - d) / (365.25 * 24 * 3600 * 1000);
+    return age < 18;
+  });
+}
+function minorCheck(){ $("br_guardians").classList.toggle("on", anyMinor()); }
+
+// ---- ratings ----
+const RATING_ITEMS = [
+  ["r_spouse", "Provide for and protect a spouse or partner"],
+  ["r_kids", "Provide for and protect children or other loved ones"],
+  ["r_gifts", "Make large gifts to children or others during your life"],
+  ["r_charity", "Provide for charities at your death"],
+];
+RATING_ITEMS.forEach(([id, text]) => {
+  const w = document.createElement("div");
+  w.style.marginBottom = "16px";
+  w.innerHTML = `<label class="f">${text}</label>
+    <div class="choices">${["None","Low","Med","High"].map((v) =>
+      `<label><input type="radio" name="${id}" value="${v}">${v}</label>`).join("")}</div>`;
+  $("ratings").appendChild(w);
+});
+
+// ---- simple person rows (decisionmakers, beneficiaries) ----
+function addPerson(listId){
+  const div = document.createElement("div");
+  div.className = "card person";
+  div.innerHTML = `
+    <button type="button" class="rm" onclick="this.parentNode.remove()">remove</button>
+    <div class="row c3">
+      <label class="f">Legal name<input type="text" data-k="name"></label>
+      <label class="f">Relationship to you<input type="text" data-k="rel" placeholder="e.g. sister, friend"></label>
+      <label class="f">Gender<select data-k="gender"><option value=""></option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></label>
+    </div>
+    <div class="row c3">
+      <label class="f">Phone <span class="opt">(optional)</span><input type="tel" data-k="phone"></label>
+      <label class="f">Email <span class="opt">(optional)</span><input type="email" data-k="email"></label>
+      <label class="f">Address <span class="opt">(optional)</span><input type="text" data-k="address"></label>
+    </div>`;
+  $(listId).appendChild(div);
+}
+function personData(listId){
+  return [...document.querySelectorAll(`#${listId} .person`)].map((c) => {
+    const g = (k) => c.querySelector(`[data-k="${k}"]`).value.trim();
+    return { name:g("name"), relationship:g("rel"), gender:g("gender"),
+             phone:g("phone"), email:g("email"), address:g("address") };
+  }).filter((p) => p.name);
+}
+
+// ---- advisors ----
+function addAdvisor(pre){
+  const div = document.createElement("div");
+  div.className = "card adv";
+  div.innerHTML = `
+    <button type="button" class="rm" onclick="this.parentNode.remove()">remove</button>
+    <div class="row c2">
+      <label class="f">Type<select data-k="type">
+        <option>Financial Advisor</option><option>Accountant</option><option>Insurance Agent</option><option>Other</option>
+      </select></label>
+      <label class="f">Name<input type="text" data-k="name"></label>
+    </div>
+    <div class="row c2">
+      <label class="f">Phone<input type="tel" data-k="phone"></label>
+      <label class="f">Email<input type="email" data-k="email"></label>
+    </div>`;
+  if (pre) div.querySelector('[data-k="type"]').value = pre;
+  $("adv_list").appendChild(div);
+}
+function advisorData(){
+  return [...document.querySelectorAll("#adv_list .adv")].map((c) => {
+    const g = (k) => c.querySelector(`[data-k="${k}"]`).value.trim();
+    return { type:c.querySelector('[data-k="type"]').value, name:g("name"), phone:g("phone"), email:g("email") };
+  }).filter((a) => a.name);
+}
+
+// ---- assets ----
+const ASSET_TYPES = ["Real estate","Bank account","Retirement account","Stocks / brokerage",
+  "Life insurance","Vehicle / boat / RV","Valuable personal property","Business interest",
+  "Annuity","Cryptocurrency","Money owed to you","Anticipated inheritance","Other"];
+function addAsset(){
+  const div = document.createElement("div");
+  div.className = "card asset";
+  div.innerHTML = `
+    <button type="button" class="rm" onclick="this.parentNode.remove()">remove</button>
+    <div class="row c2">
+      <label class="f">Type<select data-k="type">${ASSET_TYPES.map((t)=>`<option>${t}</option>`).join("")}</select></label>
+      <label class="f">Owner<select data-k="owner">${["Married","Life Partner"].includes(radio("marital")) ? "<option>Me</option><option>Spouse/partner</option><option>Joint</option>" : "<option>Me</option>"}</select></label>
+    </div>
+    <div class="row c2">
+      <label class="f">Description<input type="text" data-k="desc" placeholder="e.g. primary residence on NE Alder St"></label>
+      <label class="f">Estimated value ($)<input type="number" data-k="value" min="0" step="1000"></label>
+    </div>
+    <div class="row c2">
+      <label class="f">Location <span class="opt">(city/state, or institution)</span><input type="text" data-k="location" placeholder="e.g. Beaverton, OR — or Chase Bank"></label>
+      <label class="f">How is it titled? <span class="opt">(if known)</span><select data-k="titling">
+        <option value="">Not sure</option>
+        <option value="Individual">In my name alone</option>
+        <option value="Joint tenancy w/ survivorship">Joint with survivorship</option>
+        <option value="Tenancy in common">Tenancy in common</option>
+        <option value="Community property">Community property</option>
+        <option value="Trust-owned">Owned by a trust</option>
+        <option value="POD/TOD/Beneficiary designation">Has a beneficiary designation (POD/TOD)</option>
+      </select></label>
+    </div>`;
+  $("asset_list").appendChild(div);
+}
+function assetData(){
+  return [...document.querySelectorAll("#asset_list .asset")].map((c) => {
+    const g = (k) => c.querySelector(`[data-k="${k}"]`).value.trim();
+    return { type:c.querySelector('[data-k="type"]').value, owner:c.querySelector('[data-k="owner"]').value,
+             description:g("desc"), value:g("value"),
+             location:g("location"), titling:c.querySelector('[data-k="titling"]').value };
+  }).filter((a) => a.description || a.value);
+}
+
+// ---- navigation ----
+function render(){
+  document.querySelectorAll("section.step").forEach((s) =>
+    s.classList.toggle("on", Number(s.dataset.step) === step));
+  document.querySelectorAll("#rail li").forEach((li, i) => {
+    li.classList.toggle("now", i === step);
+    li.classList.toggle("done", i < step);
+  });
+  $("btn_back").style.visibility = step === 0 ? "hidden" : "visible";
+  $("btn_next").textContent = step === LAST ? "Send questionnaire" : "Continue";
+  $("navbtns").style.display = step > LAST ? "none" : "flex";
+  $("mfill").style.width = Math.round((step / LAST) * 100) + "%";
+  $("mlbl").textContent = `Step ${Math.min(step + 1, LAST + 1)} of ${LAST + 1}`;
+  window.scrollTo({ top: 0 });
+}
+async function go(dir){
+  if (dir === 1 && step === 2) minorCheck();
+  if (dir === 1 && step === LAST) return submit();
+  step = Math.max(0, Math.min(LAST + 1, step + dir));
+  render();
+}
+
+// ---- payload ----
+function payload(){
+  return {
+    submitted_at: new Date().toISOString(),
+    person1: {
+      first: val("p1_first"), middle: val("p1_middle"), last: val("p1_last"),
+      nickname: val("p1_nick"), other_names: val("p1_alias"),
+      gender: val("p1_gender"), dob: val("p1_dob"),
+      us_citizen: radio("p1_citizen"), citizen_detail: val("p1_citizen_detail"),
+      disability: radio("p1_disabled"), disability_detail: val("p1_disabled_detail"),
+      cell: val("p1_cell"), home_phone: val("p1_home"), email: val("p1_email"),
+      address: val("p1_addr"), mailing: val("p1_mail"),
+      married_previously: radio("p1_prev"),
+    },
+    marital_status: radio("marital"),
+    person2: {
+      first: val("p2_first"), middle: val("p2_middle"), last: val("p2_last"),
+      nickname: val("p2_nick"), other_names: val("p2_alias"),
+      gender: val("p2_gender"), dob: val("p2_dob"),
+      us_citizen: radio("p2_citizen"), citizen_detail: val("p2_citizen_detail"),
+      disability: radio("p2_disabled"), disability_detail: val("p2_disabled_detail"),
+      cell: val("p2_cell"), email: val("p2_email"),
+      married_previously: radio("p2_prev"),
+    },
+    marriage: { date: val("marriage_date"), prenup: radio("prenup"), community_property_states: radio("commprop") },
+    divorce: { name: val("div_name"), gender: val("div_gender"), date: val("div_date"), making_payments: radio("div_pay") },
+    widowed: { name: val("wid_name"), gender: val("wid_gender"), date: val("wid_date") },
+    children: kidData(),
+    no_children: $("no_children").checked,
+    ratings: Object.fromEntries(RATING_ITEMS.map(([id, text]) => [text, radio(id)])),
+    goals: val("goals"), concerns: val("concerns"),
+    government_benefits: radio("govben"), government_benefits_detail: val("govben_detail"),
+    other_topics: val("topics"),
+    decisionmakers: {
+      financial: personData("fin_list"), medical: personData("med_list"),
+      guardians: personData("guard_list"), nearby_helpers: personData("near_list"),
+    },
+    charities: val("charities"),
+    additional_beneficiaries: personData("ben_list"),
+    advisors: advisorData(),
+    assets: assetData(),
+    referred_by: val("referred"),
+    notes: val("final_notes"),
+  };
+}
+
+async function submit(){
+  const btn = $("btn_next");
+  btn.disabled = true; btn.textContent = "Sending…";
+  $("senderr").classList.remove("on");
+  try {
+    const res = await fetch(INTAKE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: TOKEN, ...payload() }),
+    });
+    if (res.status === 410) {
+      $("senderr").textContent = "It looks like this questionnaire was already submitted. If you need to make a change, please call us at 503-445-2232 and we'll reopen it.";
+      $("senderr").classList.add("on"); return;
+    }
+    if (res.status === 403) {
+      $("senderr").textContent = "This link is missing its personal code. Please open the exact link from our email, or call us at 503-445-2232 for a new one.";
+      $("senderr").classList.add("on"); return;
+    }
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    step = LAST + 1; render();
+  } catch (e) {
+    console.error(e);
+    $("senderr").textContent = "Something went wrong sending your questionnaire. Please try again, or call us at 503-445-2232.";
+    $("senderr").classList.add("on");
+  } finally {
+    btn.disabled = false; btn.textContent = "Send questionnaire";
+  }
+}
+
+// ---- init ----
+addKid();
+addAdvisor("Financial Advisor");
+addAsset();
+render();
+</script>
+</body>
+</html>
